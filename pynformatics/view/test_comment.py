@@ -10,11 +10,12 @@ TEACHER = 12
 
 
 class AddCommentTests(unittest.TestCase):
-    def _call(self, params, run=SimpleNamespace(user_id=STUDENT, context_source=None), form=None):
+    def _call(self, params, run=SimpleNamespace(user_id=STUDENT, context_source=None), form=None,
+              headers={'X-Requested-With': 'XMLHttpRequest'}):
         if form is None:
             # Exactly what mod/statements/js/module.js posts.
             form = {'run_id': '7', 'comment': '<b>hi</b>', 'lines': ''}
-        request = SimpleNamespace(params=form, matchdict={})
+        request = SimpleNamespace(params=form, matchdict={}, headers=headers)
         with mock.patch.object(comment_view, 'GetUserCourseContextParams', return_value=params), \
                 mock.patch.object(comment_view, 'DBSession') as session, \
                 mock.patch.object(comment_view, 'transaction'), \
@@ -71,4 +72,10 @@ class AddCommentTests(unittest.TestCase):
         result, session, _ = self._call({'user_id': TEACHER, 'is_admin': True}, form={'comment': 'x'})
 
         self.assertEqual(result['message'], 'Run id required')
+        session.add.assert_not_called()
+
+    def test_plain_form_post_is_refused(self):
+        result, session, _ = self._call({'user_id': TEACHER, 'is_admin': True}, headers={})
+
+        self.assertEqual(result['message'], 'XMLHttpRequest required')
         session.add.assert_not_called()

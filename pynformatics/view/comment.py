@@ -16,6 +16,9 @@ from sqlalchemy.orm import noload
 
 @view_config(route_name='comment.add', request_method='POST', renderer='json')
 def add(request):
+    # CSRF guard: other sites cannot set this header, as the service sends no CORS headers.
+    if request.headers.get('X-Requested-With') != 'XMLHttpRequest':
+        return {"result": "error", "message": 'XMLHttpRequest required'}
     try:
         run_id = request.params.get('run_id')
         if run_id is None:
