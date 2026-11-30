@@ -139,9 +139,9 @@ class MonitorApi:
         internal_link = self._get_saved_internal_link(link_arg)
         try:
             return self._get_monitor(internal_link).get('data')
-        except Exception as e:
+        except Exception:
             log.exception("Request failed")
-            return {"result": "error", "message": str(e)}
+            return {"result": "error", "message": "An internal error has occurred."}
 
     def _make_template_values(self, data, view_settings = None):
         partial_score = self.request.params.get('partial_score')
