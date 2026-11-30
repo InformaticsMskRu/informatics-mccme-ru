@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from pynformatics.view import comment as comment_view
+from pynformatics.view import utils as view_utils
 
 STUDENT = 10
 OTHER = 11
@@ -98,7 +99,8 @@ class AddCommentTests(unittest.TestCase):
         with mock.patch.object(comment_view, 'GetUserCourseContextParams', return_value=None) as check:
             comment_view.add(request)
 
-        check.assert_called_once_with(request, 'mod/statement:view_source', 'moodle/ejudge_submits:comment')
+        check.assert_called_once_with(request, 'mod/statement:view_source', 'moodle/ejudge_submits:comment',
+                                      local_role=True)
 
     def test_teacher_of_another_course_is_refused(self):
         result, session, _ = self._call(
@@ -107,3 +109,25 @@ class AddCommentTests(unittest.TestCase):
 
         self.assertEqual(result['message'], 'Not found')
         session.add.assert_not_called()
+
+
+class CourseRoleCheckTests(unittest.TestCase):
+    def _sent_params(self, **kwargs):
+        request = SimpleNamespace(
+            cookies={'MoodleSession': 'sid'}, params={'course_id': '5'},
+            registry=SimpleNamespace(settings={'moodle.token': 't', 'moodle.host': 'h', 'moodle.url': 'u'}))
+        answer = {'user_id': TEACHER, 'capability': {'status': True}}
+        with mock.patch.object(view_utils.requests, 'post') as post:
+            post.return_value.json.return_value = answer
+            view_utils.GetUserCourseContextParams(request, 'course_cap', 'admin_cap', **kwargs)
+        return [c[1]['params'] for c in post.call_args_list if c[1]['params']['capability']]
+
+    def test_local_role_is_asked_for_the_course_check_only(self):
+        admin, course = self._sent_params(local_role=True)
+
+        self.assertNotIn('localrole', admin)
+        self.assertEqual((course['courseid'], course['localrole']), (5, 1))
+
+    def test_other_callers_are_unchanged(self):
+        for params in self._sent_params():
+            self.assertNotIn('localrole', params)

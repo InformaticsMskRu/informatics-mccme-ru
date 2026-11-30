@@ -27,9 +27,11 @@ def add(request):
             return {"result": "error", "message": 'Run id required'}
         run_id = int(run_id)
 
-        # Teachers of the course are those who can read run sources there. Commenting on any run
-        # is a separate right, narrower than moodle/ejudge_submits:admin.
-        params = GetUserCourseContextParams(request, "mod/statement:view_source", "moodle/ejudge_submits:comment")
+        # Teachers of the course are those who can read run sources there through a role assigned
+        # in the course or its category. Commenting on any run is a separate, narrower right
+        # than moodle/ejudge_submits:admin.
+        params = GetUserCourseContextParams(request, "mod/statement:view_source", "moodle/ejudge_submits:comment",
+                                            local_role=True)
 
         if not params:
             return {'result': 'error', 'message': 'Not authorized'}

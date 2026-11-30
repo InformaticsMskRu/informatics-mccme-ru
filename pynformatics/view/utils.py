@@ -42,7 +42,7 @@ def RequestGetUserId(request):
         user_id = -1
     return user_id
 
-def RequestCheckUserCapability(request, capability, courseid = 0):
+def RequestCheckUserCapability(request, capability, courseid = 0, local_role = False):
     fh = None
     if 'MoodleSession' not in request.cookies:
         return False
@@ -55,6 +55,9 @@ def RequestCheckUserCapability(request, capability, courseid = 0):
         'capability': capability,
         'courseid': courseid,
     }
+    if local_role:
+        # Ignore roles assigned site-wide.
+        params['localrole'] = 1
     headers = {'Host': request.registry.settings['moodle.host']}
     r = requests.post(request.registry.settings['moodle.url'], params=params, headers=headers)
     result = r.json()
@@ -76,7 +79,7 @@ def getContestStrId(id):
 def is_authorized_id(user_id):
     return int(user_id) > 2
 
-def GetUserCourseContextParams(request, course_role, admin_role):
+def GetUserCourseContextParams(request, course_role, admin_role, local_role = False):
 
     user_id = RequestGetUserId(request)
     if not is_authorized_id(user_id):
@@ -90,7 +93,7 @@ def GetUserCourseContextParams(request, course_role, admin_role):
         course_id = int(request.params["course_id"])
 
     if course_id > 0:
-        is_teacher = RequestCheckUserCapability(request, course_role, course_id)
+        is_teacher = RequestCheckUserCapability(request, course_role, course_id, local_role)
 
     params = {
         'is_admin': is_admin,
