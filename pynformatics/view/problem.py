@@ -577,7 +577,7 @@ def problem_runs_filter_proxy(request):
         print('Request to :12346 failed!')
         print(str(e))
         log.exception("Request failed")
-        return {"result": "error", "message": str(e)}
+        return {"result": "error", "message": "Request failed"}
 
 
 @view_config(route_name='problem.runs.source', renderer='json')
@@ -599,4 +599,4 @@ def problem_get_run_source(request):
         print('Request to :12346 failed!')
         print(str(e))
         log.exception("Request failed")
-        return {"result": "error", "message": str(e)}
+        return {"result": "error", "message": "Request failed"}
