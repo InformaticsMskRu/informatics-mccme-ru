@@ -92,13 +92,13 @@ class AddCommentTests(unittest.TestCase):
         self.assertEqual(result, {'result': 'error', 'message': 'Internal server error'})
         session.add.assert_not_called()
 
-    def test_rights_are_checked_as_for_run_source(self):
+    def test_rights_that_are_checked(self):
         request = SimpleNamespace(params={'run_id': '7'}, matchdict={},
                                   headers={'X-Requested-With': 'XMLHttpRequest'})
         with mock.patch.object(comment_view, 'GetUserCourseContextParams', return_value=None) as check:
             comment_view.add(request)
 
-        check.assert_called_once_with(request, 'mod/statement:view_source', 'moodle/ejudge_submits:admin')
+        check.assert_called_once_with(request, 'mod/statement:view_source', 'moodle/ejudge_submits:comment')
 
     def test_teacher_of_another_course_is_refused(self):
         result, session, _ = self._call(
