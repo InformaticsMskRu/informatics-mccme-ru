@@ -1,0 +1,74 @@
+import unittest
+from types import SimpleNamespace
+from unittest import mock
+
+from pynformatics.view import comment as comment_view
+
+STUDENT = 10
+OTHER = 11
+TEACHER = 12
+
+
+class AddCommentTests(unittest.TestCase):
+    def _call(self, params, run=SimpleNamespace(user_id=STUDENT, context_source=None), form=None):
+        if form is None:
+            # Exactly what mod/statements/js/module.js posts.
+            form = {'run_id': '7', 'comment': '<b>hi</b>', 'lines': ''}
+        request = SimpleNamespace(params=form, matchdict={})
+        with mock.patch.object(comment_view, 'GetUserCourseContextParams', return_value=params), \
+                mock.patch.object(comment_view, 'DBSession') as session, \
+                mock.patch.object(comment_view, 'transaction'), \
+                mock.patch.object(comment_view, 'Comment') as model:
+            session.execute.return_value.first.return_value = run
+            result = comment_view.add(request)
+        return result, session, model
+
+    def test_admin_comments_on_a_student_run(self):
+        result, session, model = self._call({'user_id': TEACHER, 'is_admin': True})
+
+        self.assertEqual(result, {'result': 'ok'})
+        self.assertEqual(session.execute.call_args[0][1], {'run_id': 7})
+        fields = model.call_args[1]
+        self.assertEqual(fields['py_run_id'], 7)
+        self.assertEqual(fields['user_id'], STUDENT)
+        self.assertEqual(fields['author_user_id'], TEACHER)
+        self.assertEqual(fields['comment'], '&lt;b&gt;hi&lt;/b&gt;')
+        session.add.assert_called_once_with(model.return_value)
+
+    def test_author_of_the_run_may_comment(self):
+        result, session, _ = self._call({'user_id': STUDENT, 'is_admin': False})
+
+        self.assertEqual(result, {'result': 'ok'})
+        session.add.assert_called_once()
+
+    def test_matching_context_source_may_comment(self):
+        result, session, _ = self._call(
+            {'user_id': TEACHER, 'is_admin': False, 'context_source': 5},
+            run=SimpleNamespace(user_id=STUDENT, context_source=5))
+
+        self.assertEqual(result, {'result': 'ok'})
+        session.add.assert_called_once()
+
+    def test_stranger_is_refused(self):
+        result, session, _ = self._call({'user_id': OTHER, 'is_admin': False})
+
+        self.assertEqual(result['message'], 'Not found')
+        session.add.assert_not_called()
+
+    def test_unknown_run(self):
+        result, session, _ = self._call({'user_id': TEACHER, 'is_admin': True}, run=None)
+
+        self.assertEqual(result['message'], 'Not found')
+        session.add.assert_not_called()
+
+    def test_anonymous(self):
+        result, session, _ = self._call(None)
+
+        self.assertEqual(result['message'], 'Not authorized')
+        session.add.assert_not_called()
+
+    def test_run_id_is_required(self):
+        result, session, _ = self._call({'user_id': TEACHER, 'is_admin': True}, form={'comment': 'x'})
+
+        self.assertEqual(result['message'], 'Run id required')
+        session.add.assert_not_called()
