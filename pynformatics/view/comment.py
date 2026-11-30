@@ -27,7 +27,8 @@ def add(request):
             return {"result": "error", "message": 'Run id required'}
         run_id = int(run_id)
 
-        params = GetUserCourseContextParams(request, "mod/statement:add_comment", "moodle/ejudge_submits:comment")
+        # Same rule as for reading the source of a run (problem.runs.source).
+        params = GetUserCourseContextParams(request, "mod/statement:view_source", "moodle/ejudge_submits:admin")
 
         if not params:
             return {'result': 'error', 'message': 'Not authorized'}
@@ -64,9 +65,9 @@ def add(request):
         with transaction.manager:
             DBSession.add(commentary)
         return {"result": "ok"}
-    except Exception as e:
+    except Exception:
         log.exception('Failed to add a comment')
-        return {"result": "error", "message": e.__str__()}
+        return {"result": "error", "message": "Internal server error"}
 
 
 class CommentRes:
@@ -167,6 +168,6 @@ def get(request):
 
         return jsonpickle.encode(comments, unpicklable=False, max_depth=5)
 
-    except Exception as e:
+    except Exception:
         log.exception('Failed to get comments')
-        return json.dumps({"result": "error", "message": e.__str__()})
+        return json.dumps({"result": "error", "message": "Internal server error"})

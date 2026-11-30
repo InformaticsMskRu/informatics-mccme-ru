@@ -42,7 +42,7 @@ class AddCommentTests(unittest.TestCase):
         self.assertEqual(result, {'result': 'ok'})
         session.add.assert_called_once()
 
-    def test_matching_context_source_may_comment(self):
+    def test_teacher_of_the_course_may_comment(self):
         result, session, _ = self._call(
             {'user_id': TEACHER, 'is_admin': False, 'context_source': 5},
             run=SimpleNamespace(user_id=STUDENT, context_source=5))
@@ -80,7 +80,7 @@ class AddCommentTests(unittest.TestCase):
         self.assertEqual(result['message'], 'XMLHttpRequest required')
         session.add.assert_not_called()
 
-    def test_failure_does_not_expose_the_stack(self):
+    def test_failure_does_not_leak_details(self):
         class BrokenRun:
             @property
             def user_id(self):
@@ -89,5 +89,21 @@ class AddCommentTests(unittest.TestCase):
         with self.assertLogs(comment_view.log, 'ERROR'):
             result, session, _ = self._call({'user_id': TEACHER, 'is_admin': False}, run=BrokenRun())
 
-        self.assertEqual(result, {'result': 'error', 'message': 'boom'})
+        self.assertEqual(result, {'result': 'error', 'message': 'Internal server error'})
+        session.add.assert_not_called()
+
+    def test_rights_are_checked_as_for_run_source(self):
+        request = SimpleNamespace(params={'run_id': '7'}, matchdict={},
+                                  headers={'X-Requested-With': 'XMLHttpRequest'})
+        with mock.patch.object(comment_view, 'GetUserCourseContextParams', return_value=None) as check:
+            comment_view.add(request)
+
+        check.assert_called_once_with(request, 'mod/statement:view_source', 'moodle/ejudge_submits:admin')
+
+    def test_teacher_of_another_course_is_refused(self):
+        result, session, _ = self._call(
+            {'user_id': TEACHER, 'is_admin': False, 'context_source': 6},
+            run=SimpleNamespace(user_id=STUDENT, context_source=5))
+
+        self.assertEqual(result['message'], 'Not found')
         session.add.assert_not_called()
