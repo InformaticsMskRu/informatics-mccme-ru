@@ -49,7 +49,6 @@ def add(request):
 
         author_id = params["user_id"]
 
-        # Это XSS
         lines = html.escape(request.params.get('lines', ''))
         comment = html.escape(request.params['comment'])
 
