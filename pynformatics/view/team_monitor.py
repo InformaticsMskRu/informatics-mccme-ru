@@ -77,7 +77,7 @@ class MonitorApi:
             # TODO: как это будет рендерится? мы ведь рендерим шаблон.
             #  Надо разграничить рендеринг шаблона и возвращение джейсона
             log.exception("Request failed")
-            return {"result": "error", "message": str(e)}
+            return {"result": "error", "message": "An internal error has occurred"}
 
         if data is None:
             return {"result": "error", "message": 'Something was wrong'}
@@ -115,7 +115,7 @@ class MonitorApi:
             # TODO: как это будет рендерится? мы ведь рендерим шаблон.
             #  Надо разграничить рендеринг шаблона и возвращение джейсона
             log.exception("Request failed")
-            return {"result": "error", "message": str(e)}
+            return {"result": "error", "message": "An internal error has occurred"}
 
         if problems is None:
             return {"result": "error", "message": 'Something was wrong'}

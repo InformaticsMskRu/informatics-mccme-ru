@@ -21,7 +21,7 @@ def update_run(request):
             raise Exception('Access denied')
     except Exception as e:
         log.exception("Request failed")
-        return {"result": "error", "message": str(e)}
+        return {"result": "error", "message": "Access denied"}
 
     run_id = request.matchdict['run_id']
     update_params = ['ejudge_status']
@@ -46,7 +46,7 @@ def update_run(request):
         print('Request to :12346 failed!')
         print(str(e))
         log.exception("Request failed")
-        return {"result": "error", "message": str(e)}
+        return {"result": "error", "message": "Request failed"}
 
 
 @view_config(route_name='problem.runs.status', renderer='json')
