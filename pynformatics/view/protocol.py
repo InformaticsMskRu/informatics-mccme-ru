@@ -1,4 +1,4 @@
-import traceback
+import logging
 import zipfile
 import requests
 import boto3
@@ -15,6 +15,8 @@ from pynformatics.model.run import get_lang_ext_by_id
 from pynformatics.utils.check_role import check_global_role
 from pynformatics.utils.request_helpers import require_captcha
 from pynformatics.view.utils import *
+
+log = logging.getLogger(__name__)
 
 signal_description = {
     1: "Hangup detected on controlling terminal or death of controlling process",
@@ -194,7 +196,8 @@ def get_submit_archive(request):
         except (requests.RequestException, ValueError) as e:
             print('Request to :12346 failed!')
             print(str(e))
-            return {"result": "error", "message": str(e), "stack": traceback.format_exc()}
+            log.exception("Request failed")
+            return {"result": "error", "message": str(e)}
 
         content = resp.json()
         data = content['data']

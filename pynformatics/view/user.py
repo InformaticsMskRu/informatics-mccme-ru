@@ -1,8 +1,10 @@
+import logging
 from pyramid.view import view_config
 from pynformatics.view.utils import *
-import traceback
 
 import json
+
+log = logging.getLogger(__name__)
 
 
 
@@ -13,4 +15,5 @@ def get(request):
         if ( int(user_id) != int(RequestGetUserId(request))):
             raise Exception("Auth Error")
     except Exception as e:
-        return json.dumps({"result" : "error", "message" : e.__str__(), "stack" : traceback.format_exc()})
+        log.exception("Request failed")
+        return json.dumps({"result" : "error", "message" : e.__str__()})

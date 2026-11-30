@@ -1,6 +1,5 @@
 import base64
 import logging
-import traceback
 import collections
 import json
 import requests
@@ -227,7 +226,8 @@ def reload_problem(request):
         res = {"action": action, "a1": problem.ejudge_prid , "problem": problem, "contest_id" : request.matchdict['contest_id'], "problemCount" : ejudgeCfg.getProblemsCount(), "abstractProblemCount" : ejudgeCfg.getAbstractProblemsCount(), "problem" : ejudgeCfg.getProblem(request.matchdict['problem_id']).getInfo()}
         return json.dumps(res)
     except Exception as e: 
-        return {"result" : "error", "message" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "message" : e.__str__()}
 
 @view_config(route_name='contest.ejudge.reload', renderer='json')
 def reload_contest(request):
@@ -242,11 +242,13 @@ def reload_contest(request):
                 problem, problemCfg, action, content = updateOrAddProblem(pr_id, contest, ejudgeCfg, True)
                 actions.append([content, action, problem.name, pr_id, problem.short_id, problem.problem_id, problem.id, problem.ejudge_prid])
             except Exception as e:
-               return {"pr_id": pr_id, "result" : "error", "message" : e.__str__(), "stack" : traceback.format_exc()}
+               log.exception("Request failed")
+               return {"pr_id": pr_id, "result" : "error", "message" : e.__str__()}
         res = {"action": actions, "name": contest.name, "contest_id" : request.matchdict['contest_id'], "problemCount" : ejudgeCfg.getProblemsCount(), "abstractProblemCount" : ejudgeCfg.getAbstractProblemsCount()}
         return res
     except Exception as e:
-        return {"result" : "error", "message" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "message" : e.__str__()}
 
 # GET as well: admins reload by opening the url, like the filesystem reload
 @view_config(route_name='contest.ejudge.judge.reload', request_method=('GET', 'POST'))
@@ -359,7 +361,7 @@ def get_table(request):
                         if opt not in options:
                             options += [opt]
             except:
-                return {"status": False, "message" : str(contest_id), "stack": ""}
+                return {"status": False, "message" : str(contest_id)}
             
         res = collections.defaultdict(lambda : collections.defaultdict(dict))
 
@@ -395,7 +397,8 @@ def get_table(request):
                         res[cur_id][opt][contest_id] = ""            
         return { "tmp":strr, "result" : res, "status": True, "langs" : langs, "options" : options, "contests" : sorted(all_contests())}
     except Exception as e: 
-        return {"status": False, "result" : "error", "message" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"status": False, "result" : "error", "message" : e.__str__()}
 
 @view_config(route_name="contest.ejudge.statistic", renderer="pynformatics:templates/contest_statistic.mak")
 def contest_statistic(request):

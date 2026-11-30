@@ -1,10 +1,12 @@
-import traceback
 
+import logging
 from pyramid.view import view_config
 
 from pynformatics.view.utils import *
 from pynformatics.model import User
 from pynformatics.models import DBSession
+
+log = logging.getLogger(__name__)
 
 @view_config(route_name='user.query', request_method='GET', renderer='string')
 def query_user(request):
@@ -27,6 +29,7 @@ def query_user(request):
         all_res += "</body></html>"
         return all_res
     except Exception as e:
-        return {"result" : "error", "message" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "message" : e.__str__()}
 
 

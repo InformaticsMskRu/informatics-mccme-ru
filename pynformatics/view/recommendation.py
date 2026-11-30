@@ -1,5 +1,5 @@
-import traceback
 
+import logging
 from pyramid.view import view_config
 
 from sqlalchemy import desc
@@ -8,6 +8,8 @@ import sqlalchemy.orm.exc
 from pynformatics.view.utils import *
 from pynformatics.model import Problem, EjudgeProblem, Recommendation, SimpleUser
 from pynformatics.models import DBSession
+
+log = logging.getLogger(__name__)
 
 @view_config(route_name='recommendation.get', request_method='GET', renderer='json')
 @view_config(route_name='recommendation.get_html', request_method='GET', renderer='pynformatics:templates/recommendation.mak')
@@ -47,4 +49,5 @@ def get_recommedation(request):
         else:
             return {"result": "ok", "recommendations": rec_result}
     except Exception as e:
-        return {"result" : "error", "error" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "error" : e.__str__()}

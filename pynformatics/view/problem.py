@@ -3,7 +3,6 @@ import json
 import logging
 import os
 import time
-import traceback
 import xmlrpc.client
 from urllib.parse import urlencode, urlsplit, urlunsplit
 
@@ -277,7 +276,8 @@ def problem_show_limits(request):
         checkCapability(request, 'problem_edit')
         return setShowLimits(request.matchdict['problem_id'], 1)
     except Exception as e:
-        return {"result" : "error", "message" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "message" : e.__str__()}
 
 
 @view_config(route_name='problem.get', renderer='json')
@@ -379,10 +379,10 @@ def problem_submits(request):
         return _resp.json()
     except Exception as e:
         print(e)
+        log.exception("Request failed")
         return {
             "result": "error",
-            "message": e.__str__(),
-            "stack": traceback.format_exc()
+            "message": e.__str__()
         }
 
 
@@ -422,7 +422,8 @@ def problem_set_preliminary(request):
            DBSession.merge(problem)
         return {"result" : "ok", "content" : problem.sample_tests}
     except Exception as e:
-        return {"result" : "error", "content" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "content" : e.__str__()}
 
 
 @view_config(route_name='problem.generate_samples', renderer='json')
@@ -436,7 +437,8 @@ def problem_generate_samples(request):
            DBSession.merge(problem)
         return {"result" : "ok", "content" : problem.sample_tests}
     except Exception as e:
-        return {"result" : "error", "content" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "content" : e.__str__()}
 
 
 @view_config(route_name='problem.limits.hide', renderer='string')
@@ -445,7 +447,8 @@ def problem_hide_limits(request):
         checkCapability(request, 'problem_edit')
         return setShowLimits(request.matchdict['problem_id'], 0)
     except Exception as e:
-        return {"result" : "error", "message" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "message" : e.__str__()}
 
 @view_config(route_name='problem.tests.count', renderer='string')
 def problem_get_tests_count(request):
@@ -465,7 +468,8 @@ def problem_get_tests_count(request):
                 break
         return cnt - 1
     except Exception as e:
-        return {"result" : "error", "message" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "message" : e.__str__()}
 
 @view_config(route_name='problem.tests.get_test', renderer='json')
 def problem_get_test(request):
@@ -476,7 +480,8 @@ def problem_get_test(request):
         test_num = request.matchdict['test_num']
         return {"num" : int(test_num), "content" : problem.get_test(test_num)}
     except Exception as e:
-        return {"result" : "error", "num" : int(request.matchdict['test_num']), "content" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "num" : int(request.matchdict['test_num']), "content" : e.__str__()}
 
 
 @view_config(route_name='problem.tests.add', renderer='json')
@@ -504,7 +509,8 @@ def problem_add_test(request):
             s.add_file(corr_file_name, request.params['output_data'])
         return {"result" : "ok", "content" : test_file_name}
     except Exception as e:
-        return {"result" : "error", "content" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "content" : e.__str__()}
 
 
 @view_config(route_name='problem.tests.get_corr', renderer='json')
@@ -516,7 +522,8 @@ def problem_get_corr(request):
         test_num = request.matchdict['test_num']
         return {"num" : int(test_num), "content" : problem.get_corr(test_num)}
     except Exception as e:
-        return {"result" : "error", "num" : int(request.matchdict['test_num']), "content" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "num" : int(request.matchdict['test_num']), "content" : e.__str__()}
 
 
 @view_config(route_name='problem.filter_runs', renderer='json')
@@ -569,7 +576,8 @@ def problem_runs_filter_proxy(request):
     except (requests.RequestException, ValueError) as e:
         print('Request to :12346 failed!')
         print(str(e))
-        return {"result": "error", "message": str(e), "stack": traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result": "error", "message": str(e)}
 
 
 @view_config(route_name='problem.runs.source', renderer='json')
@@ -590,4 +598,5 @@ def problem_get_run_source(request):
     except (requests.RequestException, ValueError) as e:
         print('Request to :12346 failed!')
         print(str(e))
-        return {"result": "error", "message": str(e), "stack": traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result": "error", "message": str(e)}
