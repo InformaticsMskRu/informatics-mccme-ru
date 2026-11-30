@@ -79,3 +79,15 @@ class AddCommentTests(unittest.TestCase):
 
         self.assertEqual(result['message'], 'XMLHttpRequest required')
         session.add.assert_not_called()
+
+    def test_failure_does_not_expose_the_stack(self):
+        class BrokenRun:
+            @property
+            def user_id(self):
+                raise RuntimeError('boom')
+
+        with self.assertLogs(comment_view.log, 'ERROR'):
+            result, session, _ = self._call({'user_id': TEACHER, 'is_admin': False}, run=BrokenRun())
+
+        self.assertEqual(result, {'result': 'error', 'message': 'boom'})
+        session.add.assert_not_called()

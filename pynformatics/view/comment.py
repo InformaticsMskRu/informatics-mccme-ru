@@ -1,7 +1,7 @@
 from pyramid.view import view_config
 from pynformatics.view.utils import *
 from pynformatics.model import Comment
-import sys, traceback
+import logging
 from phpserialize import *
 import transaction
 import jsonpickle, demjson
@@ -12,6 +12,8 @@ import html
 
 from sqlalchemy import or_, text
 from sqlalchemy.orm import noload
+
+log = logging.getLogger(__name__)
 
 
 @view_config(route_name='comment.add', request_method='POST', renderer='json')
@@ -63,7 +65,8 @@ def add(request):
             DBSession.add(commentary)
         return {"result": "ok"}
     except Exception as e:
-        return {"result": "error", "message": e.__str__(), "stack": traceback.format_exc()}
+        log.exception('Failed to add a comment')
+        return {"result": "error", "message": e.__str__()}
 
 
 class CommentRes:
@@ -165,5 +168,5 @@ def get(request):
         return jsonpickle.encode(comments, unpicklable=False, max_depth=5)
 
     except Exception as e:
-        return json.dumps(
-            {"result": "error", "message": e.__str__(), "stack": traceback.format_exc()})
+        log.exception('Failed to get comments')
+        return json.dumps({"result": "error", "message": e.__str__()})
