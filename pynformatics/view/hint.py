@@ -1,5 +1,5 @@
+import logging
 import html
-import traceback
 import transaction
 
 from pyramid.view import view_config
@@ -8,6 +8,8 @@ from pynformatics.utils.check_role import check_global_role
 from pynformatics.view.utils import *
 from pynformatics.model import Problem, EjudgeProblem, Hint
 from pynformatics.models import DBSession
+
+log = logging.getLogger(__name__)
 
 
 def get_test_signature(run):
@@ -76,7 +78,8 @@ def get_hint(request):
             return {"result": "ok", "user_name" : author_id, "problem_name" : problem_name}
         return {"result": "ok", "hint" : hint.comment, "user_name" : author_id, "problem_name" : problem_name}
     except Exception as e:
-        return {"result" : "error", "error" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "error" : e.__str__()}
         
 @view_config(route_name='hint.get_run', request_method='GET', renderer='json')
 @check_global_role("admin")
@@ -94,7 +97,8 @@ def get_run(request):
         return {"result": "ok", "contest_id": run.contest_id, "problem_id": run.prob_id, "moodle_problem_id": moodle_pid,
                 "signature": get_test_signature(run), "code": get_run_code(run_id, contest_id)} 
     except Exception as e:
-        return {"result" : "error", "error" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "error" : e.__str__()}
         
 @view_config(route_name='hint.add_page', request_method='GET', renderer='pynformatics:templates/addhint.mak')
 def add_page(request):
@@ -111,7 +115,8 @@ def delete(request):
         else:
             return {"result": "error", "error": "no such hint"}
     except Exception as e:
-        return {"result" : "error", "error" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "error" : e.__str__()}
 
     
 @view_config(route_name='hint.get_by_problem', request_method='GET', renderer='json')
@@ -128,7 +133,8 @@ def get_by_problem(request):
         hints = [[hint[0].id, hint[0].test_signature, hint[0].comment] for hint in hints]
         return {"result": "ok", "hints": hints}
     except Exception as e:
-        return {"result" : "error", "error" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "error" : e.__str__()}
      
 
 @view_config(route_name='hint.add', request_method='POST', renderer='json')
@@ -144,4 +150,5 @@ def add_hint(request):
             DBSession.add(hint)
         return {"result" : "ok"}
     except Exception as e: 
-        return {"result" : "error", "message" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "message" : e.__str__()}

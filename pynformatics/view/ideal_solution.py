@@ -1,5 +1,5 @@
+import logging
 import html
-import traceback
 import transaction
 
 from pyramid.view import view_config
@@ -9,6 +9,8 @@ from pynformatics.view.utils import *
 from pynformatics.model import User, Ideal, EjudgeProblem
 from pynformatics.models import DBSession
 from pyramid.httpexceptions import HTTPFound
+
+log = logging.getLogger(__name__)
 
 def get_ok_runs(user_id, problem_id):
     user = DBSession.query(User).filter_by(id=user_id).one()
@@ -40,7 +42,8 @@ def add(request):
             DBSession.add(ideal)
         return HTTPFound(location="/mod/statements/view3.php?chapterid=" + str(problem_id))
     except Exception as e: 
-        return {"result" : "error", "message" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "message" : e.__str__()}
 
 
 @view_config(route_name='ideal.add_form', request_method='GET', renderer='pynformatics:templates/ideal_add_form.mak')
@@ -51,7 +54,8 @@ def add_form(request):
         contest_id = int(html.escape(request.params['contest_id'])) 
         return {"problem_id": problem_id, "run_id":run_id, "contest_id":contest_id}
     except Exception as e: 
-        return {"result" : "error", "message" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "message" : e.__str__()}
 
 
 @view_config(route_name='ideal.approve', request_method='GET', renderer='json')
@@ -65,7 +69,8 @@ def approve(request):
             DBSession.merge(ideal)
         return HTTPFound(location="/mod/statements/view3.php?chapterid=" + str(ideal.problem_id))
     except Exception as e: 
-        return {"result" : "error", "message" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "message" : e.__str__()}
 
 @view_config(route_name='ideal.get_by_problem', request_method='GET', renderer='json')
 @view_config(route_name='ideal.get_by_problem_html', request_method='POST', renderer='pynformatics:templates/ideal_list.mak')
@@ -78,7 +83,8 @@ def get_by_problem(request):
         future_ideals = DBSession.query(Ideal).filter_by(problem_id=problem_id).filter_by(status=0).all()
         return {"result": "ok", "ideals":ideals, "future_ideals":future_ideals, "problem_id": problem_id, "ok_runs": ok_runs, 'is_admin': is_admin(request)}
     except Exception as e: 
-        return {"result": "error", "message": e.__str__(), "stack": traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result": "error", "message": e.__str__()}
 
 @view_config(route_name='ideal.suggested', request_method='GET', renderer='json')
 @view_config(route_name='ideal.suggested_html', request_method='GET', renderer='pynformatics:templates/ideal_suggest.mak')
@@ -88,5 +94,6 @@ def get_suggested(request):
         problems = sorted(list(set(suggest.problem_id for suggest in suggested)))
         return {"result": "ok", "problems": problems, 'suggested':suggested}
     except Exception as e: 
-        return {"result": "error", "message": e.__str__(), "stack": traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result": "error", "message": e.__str__()}
 

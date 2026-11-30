@@ -1,7 +1,7 @@
 from pyramid.view import view_config
 from pynformatics.view.utils import *
 from pynformatics.model import Comment
-import sys, traceback
+import logging
 from phpserialize import *
 import transaction
 import jsonpickle, demjson
@@ -10,22 +10,36 @@ import datetime
 from pynformatics.models import DBSession
 import html
 
-from sqlalchemy import or_
+from sqlalchemy import or_, text
 from sqlalchemy.orm import noload
+
+log = logging.getLogger(__name__)
 
 
 @view_config(route_name='comment.add', request_method='POST', renderer='json')
 def add(request):
+    # CSRF guard: other sites cannot set this header, as the service sends no CORS headers.
+    if request.headers.get('X-Requested-With') != 'XMLHttpRequest':
+        return {"result": "error", "message": 'XMLHttpRequest required'}
     try:
-        run_id = request.matchdict.get('run_id')
+        run_id = request.params.get('run_id')
         if run_id is None:
             return {"result": "error", "message": 'Run id required'}
+        run_id = int(run_id)
 
-        params = GetUserCourseContextParams(request, "mod/statement:add_comment", "moodle/ejudge_submits:comment")
+        # Teachers of the course are those who can read run sources there through a role assigned
+        # in the course or its category. Commenting on any run is a separate, narrower right
+        # than moodle/ejudge_submits:admin.
+        params = GetUserCourseContextParams(request, "mod/statement:view_source", "moodle/ejudge_submits:comment",
+                                            local_role=True)
 
         if not params:
             return {'result': 'error', 'message': 'Not authorized'}
-        run = DBSession.query(Run).filter(Run.run_id == int(run_id)).one()
+        # The run model here maps ejudge.runs, which knows nothing about pynformatics run ids.
+        run = DBSession.execute(
+            text('SELECT user_id, context_source FROM pynformatics.runs WHERE id = :run_id'),
+            {'run_id': run_id},
+        ).first()
 
         if not run:
             return {'result': 'error', 'message': 'Not found'}
@@ -35,11 +49,7 @@ def add(request):
 
         author_id = params["user_id"]
 
-        run_id = request.params['run_id']
-        user_id = request.params['user_id']
-
-        # Это XSS
-        lines = html.escape(request.params['lines'])
+        lines = html.escape(request.params.get('lines', ''))
         comment = html.escape(request.params['comment'])
 
         date = datetime.datetime.now()
@@ -57,8 +67,9 @@ def add(request):
         with transaction.manager:
             DBSession.add(commentary)
         return {"result": "ok"}
-    except Exception as e:
-        return {"result": "error", "message": e.__str__(), "stack": traceback.format_exc()}
+    except Exception:
+        log.exception('Failed to add a comment')
+        return {"result": "error", "message": "Internal server error"}
 
 
 class CommentRes:
@@ -159,6 +170,6 @@ def get(request):
 
         return jsonpickle.encode(comments, unpicklable=False, max_depth=5)
 
-    except Exception as e:
-        return json.dumps(
-            {"result": "error", "message": e.__str__(), "stack": traceback.format_exc()})
+    except Exception:
+        log.exception('Failed to get comments')
+        return json.dumps({"result": "error", "message": "Internal server error"})

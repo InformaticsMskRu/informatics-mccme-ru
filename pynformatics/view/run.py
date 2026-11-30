@@ -1,5 +1,4 @@
 import logging
-import traceback
 
 import requests
 from pyramid.response import Response
@@ -21,7 +20,8 @@ def update_run(request):
         if not RequestCheckUserCapability(request, 'moodle/ejudge_submits:rejudge'):
             raise Exception('Access denied')
     except Exception as e:
-        return {"result": "error", "message": str(e), "stack": traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result": "error", "message": "Access denied"}
 
     run_id = request.matchdict['run_id']
     update_params = ['ejudge_status']
@@ -45,7 +45,8 @@ def update_run(request):
     except Exception as e:
         print('Request to :12346 failed!')
         print(str(e))
-        return {"result": "error", "message": str(e), "stack": traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result": "error", "message": "Request failed"}
 
 
 @view_config(route_name='problem.runs.status', renderer='json')

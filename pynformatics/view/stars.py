@@ -1,5 +1,5 @@
+import logging
 import html
-import traceback
 import transaction
 
 from pyramid.view import view_config
@@ -7,6 +7,8 @@ from pyramid.view import view_config
 from pynformatics.view.utils import *
 from pynformatics.model import User, Stars
 from pynformatics.models import DBSession
+
+log = logging.getLogger(__name__)
 
 @view_config(route_name='stars.add', request_method='GET', renderer='json')
 def add(request):
@@ -22,7 +24,8 @@ def add(request):
             DBSession.add(stars);
         return {"result" : "ok"}
     except Exception as e: 
-        return {"result" : "error", "message" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "message" : e.__str__()}
 
 
 @view_config(route_name='stars.delete', request_method='GET', renderer='json')
@@ -35,7 +38,8 @@ def delete(request):
             DBSession.delete(star)
         return {"result" : "ok"}
     except Exception as e: 
-        return {"result" : "error", "message" : e.__str__(), "stack" : traceback.format_exc()}
+        log.exception("Request failed")
+        return {"result" : "error", "message" : e.__str__()}
 
 
 @view_config(route_name='stars.get_by_user_id_html', renderer='pynformatics:templates/stars.mak')
