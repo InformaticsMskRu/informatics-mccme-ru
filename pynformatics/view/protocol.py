@@ -197,7 +197,7 @@ def get_submit_archive(request):
             print('Request to :12346 failed!')
             print(str(e))
             log.exception("Request failed")
-            return {"result": "error", "message": str(e)}
+            return {"result": "error", "message": "Failed to fetch run source."}
 
         content = resp.json()
         data = content['data']
