@@ -1,0 +1,30 @@
+# Put DB_URL and BIND_ADDR in .env next to this file (mode 600), never here.
+#   DB_URL=mysql+pymysql://pysource_ro:<password>@<database host>/moodle?charset=utf8mb4
+#   BIND_ADDR=<internal address of this host; default 127.0.0.1>
+services:
+  pysource-ro:
+    build: .
+    image: pysource-ro:draft
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      FLASK_ENV: "production"
+      TREE_TTL_SECONDS: "60"
+      LOG_LEVEL: "info"
+    # Internal address only, so nothing is published on a public interface.
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:8082:8082"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    cpus: 2.0   # 1.0 was throttled under load
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"

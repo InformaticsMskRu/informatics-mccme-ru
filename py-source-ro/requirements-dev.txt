@@ -1,0 +1,3 @@
+-r requirements.txt
+pytest
+mako  # only to render the legacy source_dir.mak in tests/test_scripts.py

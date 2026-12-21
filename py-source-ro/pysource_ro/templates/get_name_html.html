@@ -1,0 +1,17 @@
+{% for parents in source_list %}
+    <div class="source_path">
+    {% if source_type == 'subject' %}
+        {% if parents|length >= 2 %}
+        <a href="/py-source/source/dir/{{ parents[-2].id }}">{{ parents[-2].name }}</a>
+        {% endif %}
+    {% else %}
+        {% for node in parents[2:] %}
+            {% if not loop.last %}
+                <a href="/py-source/source/dir/{{ node.id }}">{{ node.name }}</a>,
+            {% else %}
+                {{ node.name }}
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+    </div>
+{% endfor %}
