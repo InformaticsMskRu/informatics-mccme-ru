@@ -57,8 +57,7 @@ def rollback_on_request_finished(_):
     # We have to use local import because db_session is monkey patch
     # of source_tree.models and this object is not exists when current file imported
     from source_tree.models import db_session
-    if db_session.is_active:
-        db_session.rollback()
+    db_session.remove()
 
 
 def subscribe_rollback_on_request_finished(request):

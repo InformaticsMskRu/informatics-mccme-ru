@@ -5,6 +5,7 @@ from pyramid.events import NewRequest
 from pyramid.paster import setup_logging
 
 from sqlalchemy import engine_from_config
+from sqlalchemy.orm import scoped_session
 from source_tree.models import DBSession
 import source_tree.models
 from source_tree.utils.session import subscribe_rollback_on_request_finished
@@ -68,7 +69,8 @@ def main(global_config, **settings):
     
     engine = engine_from_config(settings, 'sqlalchemy.')
     DBSession.configure(bind=engine, expire_on_commit=False)
-    models.db_session = DBSession()
+    # one Session per thread: a shared one segfaults libmysqlclient
+    models.db_session = scoped_session(DBSession)
 
     setup_logging("/var/pynformatics3/dev/dev-source.ini")
 
