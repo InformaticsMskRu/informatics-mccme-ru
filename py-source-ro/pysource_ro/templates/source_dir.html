@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+    <title>Рубрикатор задач</title>
+    <script id="MathJax-script" async
+            src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+    <script type="text/javascript" src="/py-source/js/jquery-1.9.1.min.js"></script>
+    <script type="text/javascript" src="/py-source/js/jsrender.js"></script>
+    <script type="text/javascript" src="/py-source/js/source/dir/contest.js"></script>
+    <script type="text/javascript" src="/py-source/js/source/dir/func.js"></script>
+
+    <link rel="stylesheet" href="/mod/statements/styles.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="/py-source/css/source_dir/main.css" type="text/css" media="screen" charset="utf-8" />
+</head>
+
+{# The jsrender template uses {{ }} too, so it is emitted untouched. #}
+{% raw %}
+<script id="new-contest-problem-template" type="text/x-jsrender">
+    <div class="new-contest-item">
+        <div class="buttons">
+            <div class="erase-button button" onClick="new_contest_erase_problem({{>ind}})" style="color: #D00;">X</div>
+        </div>
+        <div class="name">
+            {{>name}}
+        </div>
+        <div class="id">
+            (id={{>id}})
+        </div>
+        <div class="buttons">
+            {{if up}}
+                <div class="move-up-button button" onClick="new_contest_move_problem({{>ind}}, 'up')">вверх</div>
+            {{/if}}
+            {{if down}}
+                <div class="move-down-button button" onClick="new_contest_move_problem({{>ind}}, 'down')">вниз</div>
+            {{/if}}
+        </div>
+
+    </div>
+</script>
+{% endraw %}
+
+<body>
+    {% macro show_paging(block_num) %}
+        <div class="pages">
+            Страница:
+            {% if cur_page > 1 %}
+                <a href="/py-source/source/dir/{{ source.id }}-{{ subject.id }}?page={{ cur_page - 1 }}&amp;cnt={{ page_size }}">&lt;&lt;</a>
+            {% endif %}
+            {% for page in page_list %}
+                {% if page + 1 != cur_page %}
+                    <a href="/py-source/source/dir/{{ source.id }}-{{ subject.id }}?page={{ page + 1 }}&amp;cnt={{ page_size }}">{{ page + 1 }}</a>
+                {% else %}
+                    <b>{{ page + 1 }}</b>
+                {% endif %}
+            {% endfor %}
+            {% if cur_page != page_list[-1] + 1 %}
+                <a href="/py-source/source/dir/{{ source.id }}-{{ subject.id }}?page={{ cur_page + 1 }}&amp;cnt={{ page_size }}">&gt;&gt;</a>
+            {% endif %}
+            Отображать по:
+            <select id="select_page_cnt_{{ block_num }}" onchange="reload_page({{ block_num }}, {{ source.id }}, {{ subject.id }})">
+                {% for cnt in page_size_options %}
+                    <option {% if cnt == page_size %}selected{% endif %} value="{{ cnt }}">{{ cnt }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    {% endmacro %}
+
+    {% macro show_directory(node, node_path, node_children, other_node, side_align, title) %}<!--
+        --><div style="display: inline-block; width: 40%; vertical-align: top;">
+            <div class="directory-window"
+                {% if side_align == 'left' %}
+                    style="margin: 0px 2px 0px 0px;"
+                {% elif side_align == 'right' %}
+                    style="margin: 0px 0px 2px 0px;"
+                {% endif %}
+            >
+                <div class="path">
+                    {% for parent in node_path[:-1] %}
+                        <b><a href="/py-source/source/dir/{{ other_node.id }}-{{ parent.id }}">
+                            {% if parent.parent_id == 1 %}{{ title }}{% else %}{{ parent.name }}{% endif %}
+                        </a></b>
+                        --&gt;
+                    {% endfor %}
+                    {% if node.parent_id == 1 %}
+                        <b>{{ title }}</b>
+                    {% else %}
+                        <b>{{ node.name }}</b>
+                    {% endif %}
+                </div>
+                <div class="children">
+                    {% for child in node_children %}
+                        &nbsp;&nbsp;&nbsp;&nbsp;<a href="/py-source/source/dir/{{ other_node.id }}-{{ child.id }}" class="child-link">{{ child.name }}</a>({{ sources_cnt.get(child.id, 0) }} задач)<br>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div><!--
+    -->{% endmacro %}
+    <div id="div-center">
+        <div id="filter" class="div-window">
+            <div class="content">
+                <div id="directories">
+                    {{ show_directory(subject, subject_path, subject_children, source, 'left', 'Темы') }}<!--
+                    --><div class="directory-split-window" style="display: inline-block; width: 20%;">
+                        <div id="problems-cnt"><font color="#909090">---&gt;</font>
+                            <b>{{ problems_cnt }} задач</b>
+                        <font color="#909090">&lt;---</font></div>
+                    </div><!--
+                    -->{{ show_directory(source, source_path, source_children, subject, 'right', 'Источники') }}
+
+                </div>
+            </div>
+        </div>
+
+        <div id="problem-list" class="div-window">
+            <div class="content">
+                <div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div> <!-- FOR BAD HTML IN STATEMENTS -->
+                {{ show_paging(0) }}
+                {% for problem in problems %}
+                    <div class="problem-window">
+                        <div class="title">
+                            <div class="id">
+                                #{{ problem.id }}
+                            </div>
+                            <div class="link">
+                                <a target="_top" href="/moodle/mod/statements/view.php?chapterid={{ problem.id }}"><b>{{ problem.name }}</b></a>
+                            </div>
+                            &nbsp;&nbsp;
+
+                            <div class="subjects">
+                                <div>
+                                {% if problems_subjects[problem.id] %}
+                                    <b>Темы:</b>
+                                    {% for pr_subject in problems_subjects[problem.id] %}
+                                        [<a class="subject-link" href="/py-source/source/dir/{{ pr_subject.parent.id }}">{{ pr_subject.parent.name }}</a>]
+                                    {% endfor %}
+                                {% endif %}
+                                </div>
+                                <div>
+                                    {% if problems_sources[problem.id] %}
+                                        <div class="sources">
+                                            <b>Источники:</b>
+                                            {% for pr_source in problems_sources[problem.id] %}
+                                                [
+                                                    {% for parent_source in pr_source.path()[2:-1] %}
+                                                        <a href="/py-source/source/dir/{{ parent_source.id }}">{{ parent_source.name }}</a>,
+                                                    {% endfor %}
+                                                    {{ pr_source.name }}
+                                                ]
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+
+                                </div>
+                            </div>
+                            {# Shown by the script at the bottom, only when a contest basket is active. #}
+                            <div class="add-problem-button" style="display: none;" onClick="new_contest_add_problem({{ problem.id }})">Добавить в контест</div>
+
+                        </div>
+                        <div class="content">
+                            {% if problem.show_limits %}
+                                <div class="problem-statement">
+                                <div class="header">
+                                    <div class="time-limit">
+                                        <div class="property-title">ограничение по времени на тест</div>
+                                        {{ problem.timelimit }} second;
+                                    <!--</div>
+                                    <div class="memory-limit">-->
+                                        <div class="property-title">ограничение по памяти на тест</div>
+                                        {{ ((problem.memorylimit or 0) // 1048576) }} megabytes
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            {% if problem.description %}
+                                {{ problem.description|safe }}
+                            {% endif %}
+                            {{ (problem.content or '')|safe }}
+                            {{ (problem.sample_tests_html or '')|safe }}
+
+                            {% if problem.show_limits %}
+                                </div>
+                            {% endif %}
+
+                        </div>
+                    </div>
+                {% endfor %}
+                <hr>
+                {{ show_paging(1) }}
+            </div>
+        </div>
+
+    </div>
+
+    <div id="new-contest" class="div-window">
+        <div class="title">
+            <div><b>Выбрано</b></div>:
+            <div class="new-contest-title-button" onClick="new_contest_clean()">Отменить</div>|
+            <div class="new-contest-title-button" onClick="new_contest_create()">Добавить в контест</div>
+        </div>
+        <div class="content">
+
+        </div>
+    </div>
+</body>
+
+<script>
+    jQuery("#new-contest").hide();
+    // The page is the same for everybody (and cacheable). Whether a contest basket is active is asked of the
+    // legacy app, which owns the cookie session.
+    jQuery.getJSON("/py-source/source/dir/contest/current", {}, function(res) {
+        if (res && res.result == "ok") {
+            jQuery(".add-problem-button").show();
+            show_new_contest_problems();
+        }
+    });
+</script>
+
+</html>

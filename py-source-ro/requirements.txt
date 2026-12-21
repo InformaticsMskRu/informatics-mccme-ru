@@ -1,0 +1,7 @@
+# Top-level pins copied from rmatics-back/requirements.txt (same stack, same Python 3.13).
+# Verify they resolve at the first build; let pip pull the transitive dependencies.
+Flask==3.1.3
+Jinja2==3.1.6
+SQLAlchemy==2.1.8
+PyMySQL==1.2.3
+gunicorn==26.2.0
