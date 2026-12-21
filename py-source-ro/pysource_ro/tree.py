@@ -208,41 +208,56 @@ def load_snapshot(engine, sources, problems=None) -> Snapshot:
 
 
 class TreeCache:
-    """Per-process cache. The first load blocks; later refreshes run in one thread while others keep using
-    the previous snapshot. A failed refresh keeps the old snapshot and is retried after a few seconds."""
+    """Per-process cache. Only the first load makes a request wait. After the TTL, the request that notices
+    starts one background thread and, like all the others, gets the previous snapshot at once. A failed
+    refresh keeps the old snapshot and is retried after a few seconds. A process that has had no requests for a
+    while therefore answers its next one from the old snapshot."""
 
     RETRY_SECONDS = 5
 
     def __init__(self, loader: Callable[[], Snapshot], ttl: float) -> None:
         self._loader = loader
         self._ttl = ttl
-        self._lock = threading.Lock()
+        self._lock = threading.Lock()  # held while a load is running
         self._snap: Optional[Snapshot] = None
         self._loaded_at = 0.0
+        self._thread: Optional[threading.Thread] = None
 
     def get(self) -> Snapshot:
         snap = self._snap
-        now = time.monotonic()
-        if snap is not None and now - self._loaded_at < self._ttl:
-            return snap
         if snap is None:
             with self._lock:
                 if self._snap is None:
                     self._snap = self._loader()  # raises if the DB is unavailable
                     self._loaded_at = time.monotonic()
                 return self._snap
-        if self._lock.acquire(blocking=False):
+        if time.monotonic() - self._loaded_at >= self._ttl and self._lock.acquire(blocking=False):
             try:
-                try:
-                    self._snap = self._loader()
-                    self._loaded_at = time.monotonic()
-                    log.info("tree refreshed: %d nodes", len(self._snap))
-                except Exception:
-                    log.exception("tree refresh failed, keeping the old snapshot")
-                    self._loaded_at = time.monotonic() - self._ttl + self.RETRY_SECONDS
-            finally:
+                self._thread = threading.Thread(target=self._refresh, name="tree-refresh", daemon=True)
+                self._thread.start()
+            except Exception:
                 self._lock.release()
-        return self._snap  # type: ignore[return-value]
+                log.exception("could not start the tree refresh")
+        return snap
+
+    def _refresh(self) -> None:
+        """Runs in its own thread with the lock already taken."""
+        try:
+            fresh = self._loader()
+            self._snap = fresh
+            self._loaded_at = time.monotonic()
+            log.info("tree refreshed: %d nodes", len(fresh))
+        except Exception:
+            log.exception("tree refresh failed, keeping the old snapshot")
+            self._loaded_at = time.monotonic() - self._ttl + self.RETRY_SECONDS
+        finally:
+            self._lock.release()
+
+    def wait(self, timeout: float = 5.0) -> None:
+        """Wait for a running background refresh (tests)."""
+        thread = self._thread
+        if thread is not None:
+            thread.join(timeout)
 
     def age(self) -> Optional[float]:
         return None if self._snap is None else time.monotonic() - self._loaded_at
