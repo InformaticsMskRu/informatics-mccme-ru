@@ -6,6 +6,7 @@ source_tree/view/source.py (see the comments next to each fixture group).
 from __future__ import annotations
 
 import datetime as dt
+import threading
 import time
 
 import pytest
@@ -302,10 +303,31 @@ def test_tree_cache_keeps_stale_snapshot_when_refresh_fails():
     cache = TreeCache(loader, ttl=0.0)
     first = cache.get()
     time.sleep(0.01)
-    second = cache.get()                       # refresh fails, old snapshot is returned
+    second = cache.get()                       # starts a refresh that fails, old snapshot is returned
+    cache.wait()
     assert second is first and calls["n"] == 2
     cache.get()                                # retry is delayed, so no new load right away
     assert calls["n"] == 2
+
+
+def test_refresh_does_not_make_the_request_wait():
+    release, calls = threading.Event(), {"n": 0}
+
+    def loader():
+        calls["n"] += 1
+        if calls["n"] > 1:
+            assert release.wait(5)             # a slow reload
+        return Snapshot([])
+
+    cache = TreeCache(loader, ttl=0.0)
+    first = cache.get()
+    time.sleep(0.01)
+    started = time.monotonic()
+    assert cache.get() is first and cache.get() is first       # both return while the reload is blocked
+    assert time.monotonic() - started < 1
+    release.set()
+    cache.wait()
+    assert calls["n"] == 2 and cache._snap is not first        # one reload, then the new snapshot
 
 
 def test_first_load_failure_propagates():
@@ -324,6 +346,7 @@ def test_ttl_refresh_sees_new_rows(env):
         conn.execute(insert(tables.sources), [src(777, "New", 10, 9)])
     time.sleep(0.01)
     client.get("/py-source/source/get/10")      # triggers the refresh
+    app.extensions["pysource"]["cache"].wait()
     assert client.get("/py-source/source/get/777").status_code == 200
 
 

@@ -6,7 +6,7 @@ SQLAlchemy 2, PyMySQL, Jinja2, gunicorn.
 
 ## Why
 The legacy directory page walks the tree with a query per node, runs a query per problem and shares one session
-between threads. Here the whole tree (`mdl_sources`) is held in memory, refreshed every 60 s, and a directory
+between threads. Here the whole tree (`mdl_sources`) is held in memory, reloaded in the background every 60 s, and a directory
 page needs one SQL statement.
 
 ## What it serves
