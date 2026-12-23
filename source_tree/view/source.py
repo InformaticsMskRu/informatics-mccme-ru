@@ -2,6 +2,7 @@ from pyramid.response import Response
 from pyramid.view import view_config
 from pyramid.renderers import render_to_response
 import pyramid.httpexceptions as exc
+import logging
 from mako.template import Template
 from json import loads
 
@@ -14,6 +15,9 @@ from source_tree.utils.capability import (
 )
 from source_tree.utils.problem import problem_get_by_id
 from source_tree.utils.source import *
+
+
+log = logging.getLogger(__name__)
 
 
 @view_config(route_name='source.add', renderer='json')
@@ -223,7 +227,9 @@ def source_dir(request):
                 'contest_add': request.session['basket'] if 'basket' in request.session else None
         }
     except Exception as e:
-        return Response("Error: " + e.__str__())
+        log.warning('source_dir: %r', e)
+        # fixed text: the exception message can quote request parameters
+        return Response('Error: Bad params', content_type='text/plain', charset='utf-8')
 
 
 @view_config(route_name='source.dir.home')
