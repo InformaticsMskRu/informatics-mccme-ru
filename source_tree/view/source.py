@@ -1,4 +1,5 @@
 from pyramid.response import Response
+from pyramid.httpexceptions import HTTPForbidden
 from pyramid.view import view_config
 from pyramid.renderers import render_to_response
 import pyramid.httpexceptions as exc
@@ -141,6 +142,8 @@ def source_get_all(request):
 
 @view_config(route_name='source.get.all.to_verify', renderer='json')
 def source_get_all_to_verify(request):
+    if not check_capability_ex(request, 'edit'):
+        raise HTTPForbidden()
     source_type = '_' + request.matchdict['source_type']
     sources = db_session.query(Source).filter(Source.verified == False).order_by(Source.time).all()    
     sources = [{

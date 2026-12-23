@@ -1,4 +1,5 @@
 from pyramid.response import Response
+from pyramid.httpexceptions import HTTPForbidden
 from pyramid.view import view_config
 from pyramid.renderers import render_to_response
 from mako.template import Template
@@ -55,6 +56,8 @@ def problem_get_source(request):
 
 @view_config(route_name='problem.get.source.to_verify', renderer='json')
 def problem_get_source_to_verify(request):
+    if not check_capability_ex(request, 'edit'):
+        raise HTTPForbidden()
     problem_id = request.matchdict['problem_id']
     source_type = '_' + request.matchdict['source_type']
     subjects_problem = db_session.query(Source).filter(Source.problem_id == problem_id).all()
