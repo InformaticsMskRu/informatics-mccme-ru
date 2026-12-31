@@ -18,7 +18,7 @@ class Config:
     DB_SCHEMA = os.environ.get("DB_SCHEMA", "moodle")
     # How long the in-memory tree is trusted before a refresh is attempted.
     TREE_TTL_SECONDS = _int("TREE_TTL_SECONDS", 60)
-    # Largest page size accepted by source/dir. nginx rejects bigger values too.
+    # Largest page size of source/dir; bigger requests are served this many.
     MAX_PAGE_SIZE = _int("MAX_PAGE_SIZE", 20)
     DEFAULT_PAGE_SIZE = _int("DEFAULT_PAGE_SIZE", 5)
     # Browser/nginx cache lifetimes (seconds).

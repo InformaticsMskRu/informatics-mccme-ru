@@ -125,8 +125,10 @@ def source_dir(ids: str):
     query_ids = [int(x) for x in ids.split("-")]
     cur_page = _int_arg("page", 1)
     page_size = _int_arg("cnt", cfg["DEFAULT_PAGE_SIZE"])
-    if cur_page < 1 or page_size < 1 or page_size > cfg["MAX_PAGE_SIZE"]:
+    if cur_page < 1 or page_size < 1:
         abort(400, "Bad params")
+    # Legacy links ask for up to 100: serve the largest size allowed instead of refusing.
+    page_size = min(page_size, cfg["MAX_PAGE_SIZE"])
 
     snap = _snapshot()
     source, subject = snap.top("_source"), snap.top("_subject")
