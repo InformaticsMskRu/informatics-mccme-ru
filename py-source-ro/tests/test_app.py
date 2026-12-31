@@ -172,9 +172,15 @@ def test_page_size_options_follow_the_limit(client):
     assert 'value="20"' in html and 'value="50"' not in html and 'value="100"' not in html
 
 
+@pytest.mark.parametrize("cnt", ["21", "100", "846303063"])
+def test_dir_caps_page_size(client, cnt):
+    response = client.get("/py-source/source/dir/10?cnt=" + cnt)
+    assert response.status_code == 200
+    assert response.get_data() == client.get("/py-source/source/dir/10?cnt=20").get_data()
+
+
 @pytest.mark.parametrize("path,code", [
     ("/py-source/source/dir/10?cnt=0", 400),
-    ("/py-source/source/dir/10?cnt=21", 400),
     ("/py-source/source/dir/10?cnt=abc", 400),
     ("/py-source/source/dir/10?page=0", 400),
     ("/py-source/source/dir/10?page=x", 400),
