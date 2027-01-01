@@ -8,7 +8,6 @@ import jsonpickle, demjson
 import json
 import datetime
 from pynformatics.models import DBSession
-import html
 
 from sqlalchemy import or_, text
 from sqlalchemy.orm import noload
@@ -49,8 +48,9 @@ def add(request):
 
         author_id = params["user_id"]
 
-        lines = html.escape(request.params.get('lines', ''))
-        comment = html.escape(request.params['comment'])
+        # Stored as typed: whatever displays a comment has to escape it.
+        lines = request.params.get('lines', '')
+        comment = request.params['comment']
 
         date = datetime.datetime.now()
 
