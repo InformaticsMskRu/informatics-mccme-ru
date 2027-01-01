@@ -7,6 +7,7 @@ import sqlalchemy.orm.exc
 
 from pynformatics.view.utils import *
 from pynformatics.model import Problem, EjudgeProblem, Recommendation, SimpleUser
+from pynformatics.model.run import Run
 from pynformatics.models import DBSession
 
 log = logging.getLogger(__name__)

@@ -7,6 +7,7 @@ from pyramid.view import view_config
 from pynformatics.utils.check_role import check_global_role 
 from pynformatics.view.utils import *
 from pynformatics.model import Problem, EjudgeProblem, Hint
+from pynformatics.model.run import Run
 from pynformatics.models import DBSession
 
 log = logging.getLogger(__name__)
@@ -56,6 +57,7 @@ def get_run_code(run_id, contest_id):
 
 @view_config(route_name='hint.get', request_method='GET', renderer='json')
 @view_config(route_name='hint.get_html', request_method='GET', renderer='pynformatics:templates/hint.mak')
+@check_global_role("admin")
 def get_hint(request):
     try:
         try:

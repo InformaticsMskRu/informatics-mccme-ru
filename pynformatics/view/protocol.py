@@ -11,7 +11,7 @@ from pyramid.view import view_config
 from pynformatics import RequestGetUserId
 from pynformatics.model import EjudgeProblem
 from pynformatics.models import DBSession
-from pynformatics.model.run import get_lang_ext_by_id
+from pynformatics.model.run import Run, get_lang_ext_by_id
 from pynformatics.utils.check_role import check_global_role
 from pynformatics.utils.request_helpers import require_captcha
 from pynformatics.view.utils import *

@@ -7,6 +7,7 @@ from sqlalchemy.orm import relationship, backref, relation
 from sqlalchemy.schema import ForeignKeyConstraint
 from pynformatics.model.meta import Base
 from pynformatics.model import User
+from pynformatics.model.run import Run
 from pynformatics.models import DBSession
 import datetime
 
