@@ -17,7 +17,7 @@
                         </b>                    
                     % endif                    
                     <br/>
-                    <a href="/moodle/mod/statements/view3.php?chapterid=${elem["problem_id"]}&run_id=${elem["contest_id"]}r${elem["run_id"]}">${elem["problem_name"]}</a>
+                    <a href="/moodle/mod/statements/view3.php?chapterid=${elem["problem_id"]}&run_id=${elem["run_id"]}">${elem["problem_name"]}</a>
                 </td>
             </tr>
         % endfor        

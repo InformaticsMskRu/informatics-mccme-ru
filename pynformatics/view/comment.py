@@ -35,7 +35,7 @@ def add(request):
 
         if not params:
             return {'result': 'error', 'message': 'Not authorized'}
-        # The run model here maps ejudge.runs, which knows nothing about pynformatics run ids.
+        # There is no ORM model for pynformatics.runs here.
         run = DBSession.execute(
             text('SELECT user_id, context_source FROM pynformatics.runs WHERE id = :run_id'),
             {'run_id': run_id},
@@ -55,8 +55,6 @@ def add(request):
         date = datetime.datetime.now()
 
         commentary = Comment(date=date,
-                             run_id=0,  # TODO: 0 - заглушка. Новые run_id теперь кладуться в py_run_id.
-                             contest_id=0,  # TODO: Теперь contest_id всегда 0.
                              user_id=run.user_id,
                              author_user_id=author_id,
                              lines=lines,
