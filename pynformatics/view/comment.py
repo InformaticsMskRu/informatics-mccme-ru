@@ -35,7 +35,7 @@ def add(request):
 
         if not params:
             return {'result': 'error', 'message': 'Not authorized'}
-        # The run model here maps ejudge.runs, which knows nothing about pynformatics run ids.
+        # There is no ORM model for pynformatics.runs here.
         run = DBSession.execute(
             text('SELECT user_id, context_source FROM pynformatics.runs WHERE id = :run_id'),
             {'run_id': run_id},

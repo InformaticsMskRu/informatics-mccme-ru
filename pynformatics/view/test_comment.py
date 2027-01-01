@@ -111,6 +111,32 @@ class AddCommentTests(unittest.TestCase):
         session.add.assert_not_called()
 
 
+class CommentJsonTests(unittest.TestCase):
+    def _json(self, row):
+        from pynformatics.model import comment as comment_model
+        item = comment_model.Comment(id=1, py_run_id=7, comment='hi')
+        with mock.patch.object(comment_model, 'DBSession') as session:
+            session.execute.return_value.first.return_value = row
+            result = item.__json__(None)
+        self.assertEqual(session.execute.call_args[0][1], {'run_id': 7})
+        return result
+
+    def test_problem_comes_from_the_pynformatics_run(self):
+        result = self._json(SimpleNamespace(id=104, name='Text'))
+
+        self.assertEqual((result['problem_id'], result['problem_name']), (104, 'Text'))
+
+    def test_run_without_a_problem(self):
+        result = self._json(None)
+
+        self.assertEqual((result['problem_id'], result['problem_name']), (None, None))
+
+    def test_stored_in_pynformatics(self):
+        from pynformatics.model.comment import Comment
+
+        self.assertEqual(Comment.__table__.fullname, 'pynformatics.run_comments')
+
+
 class CourseRoleCheckTests(unittest.TestCase):
     def _sent_params(self, **kwargs):
         request = SimpleNamespace(
