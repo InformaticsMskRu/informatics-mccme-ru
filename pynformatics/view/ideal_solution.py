@@ -73,7 +73,6 @@ def approve(request):
         log.exception("Request failed")
         return {"result" : "error", "message" : e.__str__()}
 
-@view_config(route_name='ideal.get_by_problem', request_method='GET', renderer='json')
 @view_config(route_name='ideal.get_by_problem_html', request_method='POST', renderer='pynformatics:templates/ideal_list.mak')
 def get_by_problem(request):
     try:
@@ -86,6 +85,13 @@ def get_by_problem(request):
     except Exception as e: 
         log.exception("Request failed")
         return {"result": "error", "message": e.__str__()}
+
+# The JSON form returns pending solutions and code without the checks the HTML
+# template makes, so it is for admins only.
+@view_config(route_name='ideal.get_by_problem', request_method='GET', renderer='json')
+@check_global_role("admin")
+def get_by_problem_json(request):
+    return get_by_problem(request)
 
 @view_config(route_name='ideal.suggested', request_method='GET', renderer='json')
 @view_config(route_name='ideal.suggested_html', request_method='GET', renderer='pynformatics:templates/ideal_suggest.mak')
