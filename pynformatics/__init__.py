@@ -41,15 +41,6 @@ def main(global_config, **settings):
 
     config.add_route('lamp.color', '/lamp/color')
     config.add_route('lamp.color_html', '/lamp/color_html')
-    config.add_route('ideal.add_form', '/ideal/add_form')
-    config.add_route('ideal.add', '/ideal/add')
-    config.add_route('ideal.top', '/ideal/top')
-    config.add_route('ideal.top_html', '/ideal/top_html')
-    config.add_route('ideal.approve', '/ideal/approve')
-    config.add_route('ideal.get_by_problem', '/ideal/get_by_problem')
-    config.add_route('ideal.get_by_problem_html', '/ideal/get_by_problem_html')
-    config.add_route('ideal.suggested', '/ideal/suggested')
-    config.add_route('ideal.suggested_html', '/ideal/suggested_html')
 
     config.add_route('group.get_enrolled', '/group/enrolled/{cmid}/{group_id}')
 
