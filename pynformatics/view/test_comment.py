@@ -34,7 +34,7 @@ class AddCommentTests(unittest.TestCase):
         self.assertEqual(fields['py_run_id'], 7)
         self.assertEqual(fields['user_id'], STUDENT)
         self.assertEqual(fields['author_user_id'], TEACHER)
-        self.assertEqual(fields['comment'], '&lt;b&gt;hi&lt;/b&gt;')
+        self.assertEqual(fields['comment'], '<b>hi</b>')
         session.add.assert_called_once_with(model.return_value)
 
     def test_author_of_the_run_may_comment(self):
