@@ -55,8 +55,6 @@ def add(request):
         date = datetime.datetime.now()
 
         commentary = Comment(date=date,
-                             run_id=0,  # TODO: 0 - заглушка. Новые run_id теперь кладуться в py_run_id.
-                             contest_id=0,  # TODO: Теперь contest_id всегда 0.
                              user_id=run.user_id,
                              author_user_id=author_id,
                              lines=lines,

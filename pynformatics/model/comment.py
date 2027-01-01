@@ -16,8 +16,6 @@ class Comment(Base):
 
     id = Column(Integer, primary_key=True)
     date = Column(DateTime)
-    run_id = Column(Integer)  # ejudge run id, old comments only
-    contest_id = Column(Integer)  # ejudge contest id, old comments only
     user_id = Column(Integer)
     author_user_id = Column(Integer, ForeignKey('moodle.mdl_user.id'))
     author_user = relationship(SimpleUser, backref = backref('simpleuser1'), uselist=False, lazy=False, primaryjoin = author_user_id == SimpleUser.id)
@@ -39,9 +37,8 @@ class Comment(Base):
         return {
             'date' : str(self.date),
             'id' :  self.id,
-            'run_id' : self.run_id,
+            'run_id' : self.py_run_id,
             'user_id' : self.user_id,
-            'contest_id' : self.contest_id,
             'author_user_id' : self.author_user_id,
             'lines' : self.lines,
             'comment' : self.comment,

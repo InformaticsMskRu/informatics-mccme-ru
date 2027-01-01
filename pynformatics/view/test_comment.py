@@ -125,6 +125,8 @@ class CommentJsonTests(unittest.TestCase):
         result = self._json(SimpleNamespace(id=104, name='Text'))
 
         self.assertEqual((result['problem_id'], result['problem_name']), (104, 'Text'))
+        self.assertEqual(result['run_id'], 7)
+        self.assertNotIn('contest_id', result)
 
     def test_run_without_a_problem(self):
         result = self._json(None)
