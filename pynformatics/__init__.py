@@ -136,7 +136,6 @@ def main(global_config, **settings):
     config.add_route('recommendation.get', '/recommendation/get')
     config.add_route('recommendation.get_html', '/recommendation/get_html')
 
-    config.add_route('submits.get', '/submits/get')
 
     config.add_subscriber(subscribe_rollback_on_request_finished, NewRequest)
     

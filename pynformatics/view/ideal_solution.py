@@ -7,6 +7,7 @@ from pyramid.view import view_config
 from pynformatics.utils.check_role import check_global_role, is_admin 
 from pynformatics.view.utils import *
 from pynformatics.model import User, Ideal, EjudgeProblem
+from pynformatics.model.run import Run
 from pynformatics.models import DBSession
 from pyramid.httpexceptions import HTTPFound
 
